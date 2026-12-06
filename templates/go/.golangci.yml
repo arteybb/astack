@@ -1,5 +1,10 @@
 version: "2"
 
+run:
+  # Lint the integration tests too; they compile only with this tag.
+  build-tags:
+    - integration
+
 issues:
   # Show every finding. The defaults (3 per text, 50 per linter) make an agent fix a few and think it is done.
   max-issues-per-linter: 0
@@ -75,7 +80,7 @@ linters:
           json: snake
     musttag:
       functions:
-        - name: {{.Module}}/internal/api.writeJSON
+        - name: "{{.Module}}/internal/api.writeJSON"
           tag: json
           arg-pos: 2
     forbidigo:
@@ -99,10 +104,11 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - {{.Module}}
+            - "{{.Module}}"
             - github.com/gin-gonic/gin
             - go.uber.org/zap
             - go.mongodb.org/mongo-driver/v2
+            - golang.org/x/sync
         replaced:
           deny:
             - pkg: math/rand
@@ -138,4 +144,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - {{.Module}}
+        - "{{.Module}}"

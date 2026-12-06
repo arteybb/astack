@@ -1,4 +1,4 @@
-.PHONY: fmt lint arch build vet test vuln mod check-fast check tools
+.PHONY: fmt lint arch build vet test test-integration vuln mod check-fast check tools run up down
 
 fmt:
 	golangci-lint fmt
@@ -18,6 +18,9 @@ vet:
 test:
 	go test -race -shuffle=on ./...
 
+test-integration:
+	go test -race -count=1 -tags=integration ./...
+
 vuln:
 	govulncheck ./...
 
@@ -31,3 +34,12 @@ check: check-fast mod test vuln
 
 tools:
 	astack doctor
+
+run:
+	go run ./cmd/...
+
+up:
+	docker compose up -d --wait
+
+down:
+	docker compose down

@@ -51,7 +51,7 @@ func TestInitNeverOverwrites(t *testing.T) {
 	if got := read(t, filepath.Join(dir, "docs/architecture.md")); got != "mine\n" {
 		t.Errorf("docs/architecture.md overwritten: %q", got)
 	}
-	if got := read(t, filepath.Join(dir, ".golangci.yml")); !strings.Contains(got, "- example.com/proj\n") || strings.Contains(got, "{{") {
+	if got := read(t, filepath.Join(dir, ".golangci.yml")); !strings.Contains(got, "- \"example.com/proj\"\n") || strings.Contains(got, "{{") {
 		t.Errorf(".golangci.yml module not substituted:\n%s", got)
 	}
 	if info, err := os.Stat(filepath.Join(dir, "scripts/commit-msg.sh")); err != nil || info.Mode().Perm()&0o100 == 0 {

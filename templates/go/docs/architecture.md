@@ -12,7 +12,7 @@ internal/
     server.go                Run(ctx): load config, wire, run every BackgroundService in one errgroup, graceful shutdown
     wire.go                  hand-written DI (what Grafana's wire_gen.go looks like), the only place that imports *impl
   api/                       HTTP with gin, the only package that imports gin
-    api.go                   Dependencies, HTTPServer, ProvideHTTPServer, Run(ctx), routes() registering every route
+    http_server.go           Dependencies, HTTPServer, ProvideHTTPServer, Run(ctx), routes() registering every route
     middleware.go            recovery, request log, request id, auth (through logger.Factory)
     <module>.go              handlers as methods on *HTTPServer, plus that module's request/response DTOs
     response.go              readJSON, writeJSON (json/v2), writeError and the error → status + code table
@@ -80,7 +80,7 @@ Needs review:
 - An `if` condition with 3 or more operands is split into named booleans. Keep expensive checks last so they short-circuit.
 - Slices in API response DTOs are never nil (nil marshals to `null`, not `[]`). Inside the system nil slices are fine.
 - `var x T` for a zero start, `x := ...` for a non-zero start.
-- Composite literals always name their fields.
+- Composite literals always name their fields, except rows of a same-package table type where every row has the same shape (e.g. `errorTable()` in `api/response.go`).
 - Use `%q` for string values in error messages.
 - Unexport by default; export when another package actually needs it.
 
@@ -107,7 +107,7 @@ Needs review:
 - Other comments only for a non-obvious why.
 - A commit never mixes a structural move with a behaviour change.
 - Contracts and impls return errors and never log them. `api/response.go` logs once; an unmapped error gets a fixed 500 body, never `err.Error()`.
-- API errors are `{"error":{"code":"USER_NOT_FOUND","message":"..."}}`. `code` is SCREAMING_SNAKE_CASE (`^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$`), `<MODULE>_<REASON>` for module errors, and one shared set otherwise: `INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. `code` is the client contract (changing it is breaking); `message` is for humans. Codes come only from the sentinel to status+code table in `api/response.go`, and `api/response_test.go` checks every code matches the regex and is unique.
+- API errors are `{"error":{"code":"USER_NOT_FOUND","message":"..."}}`. `code` is SCREAMING_SNAKE_CASE (`^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$`), `<MODULE>_<REASON>` for module errors, and one shared set otherwise: `INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `NOT_READY` (503, readiness probe), `INTERNAL`. `code` is the client contract (changing it is breaking); `message` is for humans. Codes come only from the sentinel to status+code table in `api/response.go`, and `api/response_test.go` checks every code matches the regex and is unique.
 - Repositories map driver errors (not found, duplicate key) to the module's sentinels. `defer cursor.Close(ctx)` right after a query.
 - Compare secrets with `subtle.ConstantTimeCompare` or `hmac.Equal`. `http.Server` sets all four timeouts and every body is wrapped in `http.MaxBytesReader`.
 

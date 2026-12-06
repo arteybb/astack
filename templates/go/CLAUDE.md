@@ -8,6 +8,9 @@ Read `docs/architecture.md` before writing code. It is the source of truth for l
 - `make check-fast` runs build, vet, lint and arch. Run it before you say a change is done.
 - `astack new-module <name>` creates a module (contract plus `<name>impl`). Never create a module by hand.
 - `make fmt` formats with gofumpt and goimports.
+- `make up` starts local dependencies with Docker Compose and waits until they are healthy; `make down` stops them.
+- `make run` runs the service against them.
+- `make test-integration` runs the tests behind `//go:build integration` against them (needs `make up`).
 
 ## Hard rules
 
@@ -33,7 +36,7 @@ Read `docs/architecture.md` before writing code. It is the source of truth for l
 - Pass the caller's ctx; no `context.Background()`/`TODO()` outside `cmd`, `internal/server` and tests. Never `return nil, nil`. No globals, no `init()`.
 - JSON: `encoding/json/v2`, `snake_case` field names. IDs: stdlib `uuid.NewV7()`. A new dependency needs an entry in the depguard allow list.
 - Errors: contracts and impls return, never log. `api/response.go` logs once and sends a fixed body for unmapped errors. Compare secrets in constant time.
-- API error codes are SCREAMING_SNAKE_CASE: `<MODULE>_<REASON>` (`USER_NOT_FOUND`) or the shared set (`INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`). Add each one to the table in `api/response.go`; never build a code anywhere else.
+- API error codes are SCREAMING_SNAKE_CASE: `<MODULE>_<REASON>` (`USER_NOT_FOUND`) or the shared set (`INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `NOT_READY`, `INTERNAL`). Add each one to the table in `api/response.go`; never build a code anywhere else.
 - Every package has a one-line package doc. Other comments only for a non-obvious why.
 - Read the Patterns section of `docs/architecture.md` before adding an interface, a transaction or a `List`. No abstraction "just in case".
 
