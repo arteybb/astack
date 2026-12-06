@@ -1,0 +1,16 @@
+// Package {{.Name}}impl implements {{.Name}}.Service.
+package {{.Name}}impl
+
+import (
+	"context"
+
+	"{{.Module}}/{{.ModuleRoot}}/{{.Name}}"
+)
+
+type Service struct{}
+
+var _ {{.Name}}.Service = (*Service)(nil)
+
+func ProvideService(_ context.Context) (*Service, error) {
+	return &Service{}, nil
+}

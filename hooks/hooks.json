@@ -1,0 +1,22 @@
+{
+  "description": "astack: keep agent edits inside the project's conventions (active only where .astack.json exists)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{"type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/guard.sh\"", "timeout": 10}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{"type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/post_edit.sh\"", "timeout": 180}]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{"type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/stop_check.sh\"", "timeout": 600}]
+      }
+    ]
+  }
+}

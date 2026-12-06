@@ -1,0 +1,14 @@
+{
+  "stack": "go",
+  "moduleRoot": "internal/services",
+  "noNested": ["for", "switch"],
+  "bannedPackageNames": ["util", "utils", "common", "helpers", "helper", "base", "misc", "authz", "authn", "svc", "srv", "repo", "mgr", "cfg", "conf", "usr", "ctrl"],
+  "imports": [
+    {"from": "^internal/services/[^/]+$", "deny": ["^internal/(platform|api|server)(/|$)", "^internal/services/[^/]+/[^/]+impl(/|$)", "^go\\.mongodb\\.org/", "^github\\.com/redis/", "^net/http$"], "why": "contract packages hold only interfaces, models and errors"},
+    {"from": "^internal/services/[^/]+/[^/]+impl(/|$)", "deny": ["^internal/(api|server)(/|$)", "^internal/services/[^/]+/[^/]+impl(/|$)"], "why": "an impl may import contracts and platform, never another impl or the transport"},
+    {"from": "^internal/api(/|$)", "deny": ["^internal/services/[^/]+/[^/]+impl(/|$)", "^internal/server(/|$)"], "why": "api sees contracts only; only internal/server wires impls"},
+    {"from": "^internal/platform(/|$)", "deny": ["^internal/(services|api|server)(/|$)"], "why": "platform is infra and imports nothing domain-side"},
+    {"from": "^cmd/", "deny": ["^internal/(services|api|platform)(/|$)"], "why": "cmd only calls internal/server"},
+    {"from": "^(cmd|internal/(services|api|server))(/|$)", "deny": ["^go\\.uber\\.org/zap(/|$)", "^log/slog$", "^log$"], "why": "log through internal/platform/logger"}
+  ]
+}

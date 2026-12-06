@@ -1,0 +1,21 @@
+pre-commit:
+  piped: true
+  commands:
+    fmt:
+      glob: "*.go"
+      run: golangci-lint fmt --diff
+    lint:
+      glob: "*.go"
+      run: golangci-lint run --new-from-rev=HEAD
+    arch:
+      run: astack check
+
+commit-msg:
+  commands:
+    conventional:
+      run: bash scripts/commit-msg.sh {1}
+
+pre-push:
+  commands:
+    check:
+      run: make check

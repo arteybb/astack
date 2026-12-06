@@ -1,0 +1,8 @@
+{
+  "name": "astack",
+  "version": "0.1.0",
+  "description": "Keeps agent-written Go code inside the project's conventions: guards protected files, lints every edit, and runs make check-fast before stopping.",
+  "author": {"name": "arteybb"},
+  "license": "MIT",
+  "keywords": ["go", "architecture", "lint", "hooks"]
+}

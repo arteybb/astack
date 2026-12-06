@@ -1,0 +1,12 @@
+{
+  "name": "astack",
+  "owner": {"name": "arteybb"},
+  "description": "Local marketplace for the astack plugin.",
+  "plugins": [
+    {
+      "name": "astack",
+      "source": "./",
+      "description": "Go project conventions enforced through hooks and astack check."
+    }
+  ]
+}
