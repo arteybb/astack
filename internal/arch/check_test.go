@@ -62,7 +62,7 @@ func TestCheck(t *testing.T) {
 		}},
 		{fixture: "structure", want: []string{
 			`internal/services/user/getUser.go: file name must be snake_case (^[a-z0-9_]+\.go$)`,
-			"internal/services/user/store: only userimpl may live under internal/services/user",
+			"internal/services/user/store: only userimpl and usertest may live under internal/services/user",
 			`internal/util: package name "util" is banned; name the package after what it provides`,
 		}},
 	}

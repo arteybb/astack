@@ -35,6 +35,7 @@ Read `docs/architecture.md` before writing code. It is the source of truth for l
 - Errors: contracts and impls return, never log. `api/response.go` logs once and sends a fixed body for unmapped errors. Compare secrets in constant time.
 - API error codes are SCREAMING_SNAKE_CASE: `<MODULE>_<REASON>` (`USER_NOT_FOUND`) or the shared set (`INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`). Add each one to the table in `api/response.go`; never build a code anywhere else.
 - Every package has a one-line package doc. Other comments only for a non-obvious why.
+- Read the Patterns section of `docs/architecture.md` before adding an interface, a transaction or a `List`. No abstraction "just in case".
 
 ## What the astack hooks block
 

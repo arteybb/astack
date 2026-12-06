@@ -26,6 +26,7 @@ internal/
         <use_case>.go        one use case per file
         repository.go        repository interface (unexported)
         repository_<backend>.go  repository implementation, e.g. repository_mongo.go
+      <module>test/          hand-written fake of Service for other modules' and api tests (like Grafana's usertest)
   platform/                  infrastructure without business logic (config, logger, database clients)
 docs/
   architecture.md
@@ -109,3 +110,25 @@ Needs review:
 - API errors are `{"error":{"code":"USER_NOT_FOUND","message":"..."}}`. `code` is SCREAMING_SNAKE_CASE (`^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$`), `<MODULE>_<REASON>` for module errors, and one shared set otherwise: `INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. `code` is the client contract (changing it is breaking); `message` is for humans. Codes come only from the sentinel to status+code table in `api/response.go`, and `api/response_test.go` checks every code matches the regex and is unique.
 - Repositories map driver errors (not found, duplicate key) to the module's sentinels. `defer cursor.Close(ctx)` right after a query.
 - Compare secrets with `subtle.ConstantTimeCompare` or `hmac.Equal`. `http.Server` sets all four timeouts and every body is wrapped in `http.MaxBytesReader`.
+
+## Patterns
+
+Use a pattern only for the reason in this table. Add an interface when a second implementation exists or is certain, never "just in case".
+
+| Pattern | Use when | Notes |
+|---|---|---|
+| Transaction through ctx | Steps that must succeed or fail together, across modules too | Rules below |
+| Strategy (small interface + map) | Several ways to do one thing (hashers, login methods, signers, policy evaluators) | Replace a growing switch on a kind with this |
+| Table-driven state machine | Status with transition rules | One `allowed[from][to]` table, no scattered status checks |
+| Value object | Values that need normalizing/validating (`Email` built only by `ParseEmail`) | Parse once at the boundary. Each module's ID is its own type |
+| Typed enum | Closed sets: `type Status string` + consts + `ParseStatus` at the boundary | Zero value is never valid; `exhaustive` checks switches |
+| Injected clock and IDs | Any impl that reads time or makes IDs: `now func() time.Time`, `newID func() ID`, defaults set in `ProvideService` | No `time.Now()` inside use cases |
+| Three data shapes | API DTO (json tags) / contract model (no tags) / repository document (bson tags) | Converters live on the outer side: `toXxxResponse` in api, `toDocument`/`fromDocument` in the repository |
+| Fake in `<module>test` | Other modules and api need to test without the real impl | Hand-written, no mock generator |
+| Decorator | Add behaviour without editing the original (cache around a repository, gin middleware) | |
+| Functional options | **Never** for `ProvideService`/`ProvideHTTPServer` (use a `Dependencies` struct) | Only for `platform/*` with many optional knobs |
+| Singleton / global | **Never** | `gochecknoglobals` enforces it |
+
+Transactions (after Grafana's `InTransaction`): `platform/mongo.InTransaction(ctx, fn)` puts the session in ctx and joins an existing one (`mongo.SessionFromContext`). Only Service methods open transactions, through an impl-local `transactor` interface so tests can pass a fake that calls `fn(ctx)`. No external side effects inside `fn` (the driver may retry it for up to 120s); build IDs and timestamps before opening it; no goroutines on the transaction ctx; keep it short (no hashing inside); Mongo runs as a replica set.
+
+`List` uses cursors, not offsets: `ListQuery{Cursor, Limit}` returns `ListResult{Items, NextCursor}`; an empty cursor means first page / last page.

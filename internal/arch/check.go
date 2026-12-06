@@ -109,8 +109,8 @@ func checkStructure(cfg *Config, files []string) []Violation {
 			continue
 		}
 		module, sub := parts[0], parts[1]
-		if sub != module+"impl" {
-			report(rootPrefix+module+"/"+sub, fmt.Sprintf("only %simpl may live under %s%s", module, rootPrefix, module))
+		if sub != module+"impl" && sub != module+"test" {
+			report(rootPrefix+module+"/"+sub, fmt.Sprintf("only %simpl and %stest may live under %s%s", module, module, rootPrefix, module))
 		}
 	}
 	return vs
