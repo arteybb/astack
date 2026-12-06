@@ -30,6 +30,7 @@ func TestCheck(t *testing.T) {
 		platform = "platform is infra and imports nothing domain-side"
 		cmd      = "cmd only calls internal/server"
 		logging  = "log through internal/platform/logger"
+		gin      = "gin stays inside internal/api"
 	)
 	tests := []struct {
 		fixture string
@@ -41,6 +42,7 @@ func TestCheck(t *testing.T) {
 			"internal/api imports internal/server: " + api,
 			"internal/api imports internal/services/user/userimpl: " + api,
 			"internal/api imports log/slog: " + logging,
+			"internal/platform/logger imports github.com/gin-gonic/gin: " + gin,
 			"internal/platform/logger imports internal/services/order: " + platform,
 			"internal/services/order/orderimpl imports internal/server: " + impl,
 			"internal/services/user imports go.mongodb.org/mongo-driver/v2/mongo: " + contract,

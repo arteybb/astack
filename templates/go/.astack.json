@@ -9,6 +9,7 @@
     {"from": "^internal/api(/|$)", "deny": ["^internal/services/[^/]+/[^/]+impl(/|$)", "^internal/server(/|$)"], "why": "api sees contracts only; only internal/server wires impls"},
     {"from": "^internal/platform(/|$)", "deny": ["^internal/(services|api|server)(/|$)"], "why": "platform is infra and imports nothing domain-side"},
     {"from": "^cmd/", "deny": ["^internal/(services|api|platform)(/|$)"], "why": "cmd only calls internal/server"},
-    {"from": "^(cmd|internal/(services|api|server))(/|$)", "deny": ["^go\\.uber\\.org/zap(/|$)", "^log/slog$", "^log$"], "why": "log through internal/platform/logger"}
+    {"from": "^(cmd|internal/(services|api|server))(/|$)", "deny": ["^go\\.uber\\.org/zap(/|$)", "^log/slog$", "^log$"], "why": "log through internal/platform/logger"},
+    {"from": "^(cmd|internal/(services|platform|server))(/|$)", "deny": ["^github\\.com/gin-gonic/"], "why": "gin stays inside internal/api"}
   ]
 }

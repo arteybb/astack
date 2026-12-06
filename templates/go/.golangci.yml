@@ -79,6 +79,8 @@ linters:
           tag: json
           arg-pos: 2
     forbidigo:
+      # Type-aware matching, so gin.Context methods are caught whatever the variable is called.
+      analyze-types: true
       forbid:
         - pattern: ^fmt\.Print.*$
           msg: use internal/platform/logger
@@ -86,6 +88,10 @@ linters:
           msg: use internal/platform/logger
         - pattern: ^context\.(Background|TODO)$
           msg: pass the caller's ctx; use context.WithoutCancel(ctx) for work that must outlive the request
+        - pattern: ^gin\.Default$
+          msg: use gin.New with our own recovery and logging middleware
+        - pattern: ^gin\.Context\.((Should)?Bind.*|MustBindWith|(Indented|Pure|Ascii|Secure)?JSON|JSONP)$
+          msg: read and write bodies with readJSON/writeJSON (encoding/json/v2), not gin's encoding/json binding
     depguard:
       rules:
         dependencies:
@@ -94,6 +100,7 @@ linters:
           allow:
             - $gostd
             - {{.Module}}
+            - github.com/gin-gonic/gin
             - go.uber.org/zap
             - go.mongodb.org/mongo-driver/v2
         replaced:

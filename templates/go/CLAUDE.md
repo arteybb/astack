@@ -14,6 +14,8 @@ Read `docs/architecture.md` before writing code. It is the source of truth for l
 - A contract package (`internal/services/<m>`) holds only the `Service` interface, models and sentinel errors. It never imports `platform`, `api`, `server`, any `*impl`, a database driver or `net/http`.
 - An impl (`<m>impl`) imports contracts and `platform`, never another impl, `api` or `server`.
 - `internal/api` sees contracts only. `internal/server/wire.go` is the only place that imports impls.
+- DI is hand-written in `server/wire.go`. Long-running work implements `BackgroundService { Run(ctx) error }`; `server.Run` runs them in one errgroup.
+- HTTP is gin, only in `internal/api`. `api.ProvideHTTPServer(api.Dependencies{...})` holds every service; handlers are `func (hs *HTTPServer) Xxx(c *gin.Context)` in `api/<module>.go`; routes live in one `routes()`. Use `gin.New()`, `readJSON`/`writeJSON`, never `c.JSON`/`c.Bind*`.
 - `cmd/<binary>` only calls `internal/server`.
 - One use case per file, named after the method in snake_case (`GetByID` lives in `get_by_id.go`).
 - Package names are full nouns, never abbreviations: `authorization`, not `authz`. `.astack.json` lists the banned names.
@@ -31,6 +33,7 @@ Read `docs/architecture.md` before writing code. It is the source of truth for l
 - Pass the caller's ctx; no `context.Background()`/`TODO()` outside `cmd`, `internal/server` and tests. Never `return nil, nil`. No globals, no `init()`.
 - JSON: `encoding/json/v2`, `snake_case` field names. IDs: stdlib `uuid.NewV7()`. A new dependency needs an entry in the depguard allow list.
 - Errors: contracts and impls return, never log. `api/response.go` logs once and sends a fixed body for unmapped errors. Compare secrets in constant time.
+- API error codes are SCREAMING_SNAKE_CASE: `<MODULE>_<REASON>` (`USER_NOT_FOUND`) or the shared set (`INVALID_REQUEST`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`). Add each one to the table in `api/response.go`; never build a code anywhere else.
 - Every package has a one-line package doc. Other comments only for a non-obvious why.
 
 ## What the astack hooks block

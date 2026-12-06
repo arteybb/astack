@@ -20,5 +20,5 @@ Never create a module directory by hand. The generator writes the contract and i
    - Implement it in `<name>impl/<method_in_snake_case>.go`, for example `GetByID` in `get_by_id.go`. Wrap sentinel errors with `%w`.
    - Put storage behind an unexported `repository` interface in `repository.go`, implemented by `<backend>Repository` in `repository_<backend>.go`, held in a field named `repository`.
    - Name fields that hold another module's service `<module>Service` (`userService user.Service`). Receivers are one or two letters (`func (s *Service)`).
-4. Wire the module in `internal/server/wire.go` by calling `<name>impl.ProvideService`. Nothing else may import the impl. Expose it over HTTP from `internal/api/<name>.go` using the contract only.
+4. Wire the module in `internal/server/wire.go` by calling `<name>impl.ProvideService`. Nothing else may import the impl. Expose it over HTTP by adding `<Name>Service <name>.Service` to `api.Dependencies` and the matching `<name>Service` field to `HTTPServer`, then write handlers as `func (hs *HTTPServer) Xxx(c *gin.Context)` in `internal/api/<name>.go`, registered in `routes()`. Use `readJSON`/`writeJSON`, never `c.JSON` or `c.Bind*`.
 5. Run `make check-fast` and fix every finding.
